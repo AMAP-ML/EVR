@@ -97,6 +97,29 @@ conda activate EVR
 torchrun --nproc_per_node=2 scripts/train_nft_qwen_image_edit.py --config config/qwen_image_edit_nft.py:qwen_mllm_reward
 ```
 
+## 🌐 FastAPI Inference Service
+
+To serve multi-reference editing over HTTP (single-GPU serialized via `asyncio.Lock`, supporting Base vs. EVR LoRA comparison via PEFT `disable_adapter()` with zero extra VRAM):
+
+```shell
+export EVR_BASE_MODEL_PATH=./ckpt/Qwen-Image-Edit
+export EVR_LORA_PATH=./ckpt/checkpoint/lora
+export EVR_PORT=17604
+bash scripts/serve_evr.sh
+```
+
+Health check & edit request:
+
+```shell
+curl http://127.0.0.1:17604/health
+
+curl -X POST http://127.0.0.1:17604/api/v1/edit \
+  -F "image_1=@demo/686_Acer_Nitro_5_gaming_laptop_closed_fron.png" \
+  -F "image_2=@demo/3652_A_young_professional_working_on_a_slee.png" \
+  -F "prompt=Replace the laptop in Picture 2 with the laptop in Picture 1, ensuring that all other elements in Picture 2 remain unchanged." \
+  -F "compare_base=true"
+```
+
 ## 👍 Acknowledgement
 
 - [**Uniworld**](https://github.com/PKU-YuanGroup/UniWorld): Huge thanks for their elegant codebase 🤩!
